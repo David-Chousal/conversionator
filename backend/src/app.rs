@@ -65,11 +65,13 @@ impl App {
       data: vec![
         ExternalMetricRow {
           date: String::from("2026-09-01"), campaign_id: String::from("spring-launch"), campaign: String::from("Spring Launch"),
-          spend_cents: 4500, clicks: 42, engagements: 10, impressions: 900, conversions: 3,
+          ad_id: String::from("spring-launch-ad-1"),
+          spend_cents: 4500, clicks: 42, engagements: 10, impressions: 900, conversions: 3, revenue_cents: 42000,
         },
         ExternalMetricRow {
           date: String::from("2026-09-02"), campaign_id: String::from("spring-launch"), campaign: String::from("Spring Launch"),
-          spend_cents: 5000, clicks: 51, engagements: 12, impressions: 1100, conversions: 4,
+          ad_id: String::from("spring-launch-ad-2"),
+          spend_cents: 5000, clicks: 51, engagements: 12, impressions: 1100, conversions: 4, revenue_cents: 58000,
         },
       ],
     };
