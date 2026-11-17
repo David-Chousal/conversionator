@@ -9,11 +9,14 @@ export interface BackendMetricRow {
   date: string;
   campaignId: string;
   campaign: string;
+  adId: string;
   spendCents: number;
   clicks: number;
   engagements: number;
   impressions: number;
   conversions: number;
+  /** Revenue as reported by the source, in cents. */
+  revenueCents: number;
 }
 
 /** The cached rows of one external source. */
@@ -24,9 +27,6 @@ export interface BackendMetricsSource {
   data: BackendMetricRow[];
 }
 
-/** The cached payload has no revenue field; demo conversions are valued at this order value. */
-const DEMO_ORDER_VALUE = 150;
-
 /** Maps the backend's cached rows onto the report pipeline's RawDailyRow. */
 export function rowsFromSources(sources: BackendMetricsSource[]): RawDailyRow[] {
   return sources.flatMap((source) =>
@@ -34,12 +34,12 @@ export function rowsFromSources(sources: BackendMetricsSource[]): RawDailyRow[] 
       date: row.date,
       platform: source.platform,
       campaignId: row.campaignId,
-      adId: `${row.campaignId}-all`, // one ad per campaign in the demo source
+      adId: row.adId,
       spend: row.spendCents / 100,
       impressions: row.impressions,
       clicks: row.clicks,
       platformConversions: row.conversions,
-      platformRevenue: row.conversions * DEMO_ORDER_VALUE,
+      platformRevenue: row.revenueCents / 100,
       crmLeads: 0, // no CRM connected; outcomes are platform-reported
       crmDeals: 0,
       crmRevenue: 0,
@@ -68,8 +68,8 @@ function adsFromSources(sources: BackendMetricsSource[]): AdInfo[] {
   return sources.flatMap((source) => {
     const seen = new Set<string>();
     return source.data
-      .filter((row) => (seen.has(row.campaignId) ? false : seen.add(row.campaignId)))
-      .map((row) => ({ id: `${row.campaignId}-all`, name: row.campaign, campaignId: row.campaignId, platform: source.platform }));
+      .filter((row) => (seen.has(row.adId) ? false : seen.add(row.adId)))
+      .map((row) => ({ id: row.adId, name: row.adId, campaignId: row.campaignId, platform: source.platform }));
   });
 }
 
