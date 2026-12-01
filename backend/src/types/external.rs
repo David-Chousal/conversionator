@@ -37,11 +37,17 @@ pub struct ExternalMetricRow {
   pub date: String,
   pub campaign_id: String,
   pub campaign: String,
+  /// Ad-level dimension for drill-downs; empty for payloads from older sources.
+  #[serde(default)]
+  pub ad_id: String,
   pub spend_cents: u64,
   pub clicks: u64,
   pub engagements: u64,
   pub impressions: u64,
   pub conversions: u64,
+  /// Revenue as reported by the source; 0 for payloads from older sources.
+  #[serde(default)]
+  pub revenue_cents: u64,
 }
 
 /// The external API's payload shape: `{"data": [...]}`.

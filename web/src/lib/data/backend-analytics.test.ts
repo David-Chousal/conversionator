@@ -3,9 +3,9 @@ import { campaignsFromSources, reportFromSources, rowsFromSources, type BackendM
 import type { Connection, Workspace } from "./types";
 
 const ROWS = [
-  { date: "2026-09-01", campaignId: "spring-launch", campaign: "Spring Launch", spendCents: 4500, clicks: 42, engagements: 10, impressions: 900, conversions: 3 },
-  { date: "2026-09-02", campaignId: "spring-launch", campaign: "Spring Launch", spendCents: 5000, clicks: 51, engagements: 12, impressions: 1100, conversions: 4 },
-  { date: "2026-08-30", campaignId: "always-on", campaign: "Always On", spendCents: 2000, clicks: 20, engagements: 5, impressions: 500, conversions: 1 },
+  { date: "2026-09-01", campaignId: "spring-launch", campaign: "Spring Launch", adId: "spring-launch-ad-1", spendCents: 4500, clicks: 42, engagements: 10, impressions: 900, conversions: 3, revenueCents: 42000 },
+  { date: "2026-09-02", campaignId: "spring-launch", campaign: "Spring Launch", adId: "spring-launch-ad-2", spendCents: 5000, clicks: 51, engagements: 12, impressions: 1100, conversions: 4, revenueCents: 58000 },
+  { date: "2026-08-30", campaignId: "always-on", campaign: "Always On", adId: "always-on-ad-1", spendCents: 2000, clicks: 20, engagements: 5, impressions: 500, conversions: 1, revenueCents: 14000 },
 ];
 
 const SOURCE: BackendMetricsSource = {
@@ -39,7 +39,7 @@ describe("rowsFromSources", () => {
       date: "2026-09-01",
       platform: "google-ads",
       campaignId: "spring-launch",
-      adId: "spring-launch-all",
+      adId: "spring-launch-ad-1",
       spend: 45, // cents -> dollars
       clicks: 42,
       impressions: 900,
@@ -47,9 +47,9 @@ describe("rowsFromSources", () => {
     });
   });
 
-  it("values platform revenue from conversions and keeps CRM outcomes at zero", () => {
+  it("uses the source-reported revenue and keeps CRM outcomes at zero", () => {
     const rows = rowsFromSources([SOURCE]);
-    expect(rows[0].platformRevenue).toBe(3 * 150);
+    expect(rows[0].platformRevenue).toBe(420); // 42000 cents
     expect(rows[0].crmLeads).toBe(0);
     expect(rows[0].crmDeals).toBe(0);
     expect(rows[0].crmRevenue).toBe(0);
@@ -75,6 +75,8 @@ describe("reportFromSources", () => {
     // 4500 + 5000 + 2000 cents within the window
     expect(report.campaignTotals.spend).toBe(115);
     expect(report.campaignTotals.conversions).toBe(8);
+    expect(report.campaignTotals.revenue).toBe(420 + 580 + 140); // real revenue from the source
+    expect(report.ads.map((ad) => ad.id)).toEqual(["spring-launch-ad-1", "spring-launch-ad-2", "always-on-ad-1"]);
   });
 
   it("produces an empty report before any source has synced", () => {

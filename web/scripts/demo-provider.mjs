@@ -11,16 +11,23 @@ const campaigns = [
   { id: "retargeting", name: "Retargeting" },
 ];
 
-const data = campaigns.flatMap((campaign, index) => Array.from({ length: 30 }, (_, day) => ({
-  date: `2026-09-${String(day + 1).padStart(2, "0")}`,
-  campaignId: campaign.id,
-  campaign: campaign.name,
-  spendCents: Math.round((4500 + index * 2900 + (day * 137 + index * 83) % 2100) * multiplier),
-  clicks: 42 + index * 25 + (day * 7 + index * 3) % 38,
-  engagements: 65 + index * 31 + (day * 11 + index * 5) % 56,
-  impressions: 3000 + index * 1500 + day * 31,
-  conversions: 3 + index + day % 4,
-})));
+const data = campaigns.flatMap((campaign, index) => Array.from({ length: 30 }, (_, day) => {
+  const conversions = 3 + index + day % 4;
+  return {
+    date: `2026-09-${String(day + 1).padStart(2, "0")}`,
+    campaignId: campaign.id,
+    campaign: campaign.name,
+    // Three ads per campaign, each with its own daily history (for drill-downs).
+    adId: `${campaign.id}-ad-${(day + index) % 3 + 1}`,
+    spendCents: Math.round((4500 + index * 2900 + (day * 137 + index * 83) % 2100) * multiplier),
+    clicks: 42 + index * 25 + (day * 7 + index * 3) % 38,
+    engagements: 65 + index * 31 + (day * 11 + index * 5) % 56,
+    impressions: 3000 + index * 1500 + day * 31,
+    conversions,
+    // Real per-row revenue with an order-value wobble; no invented frontend AOV.
+    revenueCents: Math.round(conversions * (12000 + (index * 1700 + day * 233) % 6000)),
+  };
+}));
 
 createServer((request, response) => {
   response.setHeader("Content-Type", "application/json");
